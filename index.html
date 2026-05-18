@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CORE-IT | Golden Tulip Holland Resort Batu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(30, 58, 138, 0.3); border-radius: 999px; }
+    @keyframes slide-in { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .animate-slide-in { animation: slide-in 0.3s ease-out; }
+    @keyframes fade-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .animate-fade-in { animation: fade-in 0.3s ease-out; }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+  <div id="root"></div>
+  <script type="text/babel">
+const { useState, useEffect, useContext, createContext, useCallback, useRef } = React;
+
+
+// ============================================================
+// ICONS (SVG Components since lucide-react CDN UMD is tricky)
+// ============================================================
+const Icon = ({name, className = "w-5 h-5"}) => {
+  const icons = {
+    shield: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+    monitor: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>,
+    alertTriangle: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+    activity: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>,
+    wrench: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>,
+    package: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 002 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>,
+    barChart: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>,
+    logOut: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
+    logIn: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>,
+    user: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+    userPlus: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>,
+    eye: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>,
+    eyeOff: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>,
+    mapPin: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>,
+    clock: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+    send: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
+    camera: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>,
+    qrCode: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="2" y="14" width="8" height="8" rx="1"/><rect x="14" y="14" width="4" height="4" rx="1"/><rect x="20" y="14" width="2" height="2"/><rect x="14" y="20" width="2" height="2"/><rect x="20" y="20" width="2" height="2"/></svg>,
+    plus: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+    x: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+    hash: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>,
+    calendar: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
+    edit: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+    save: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>,
+    checkCircle: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>,
+    xCircle: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>,
+    alertCircle: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
+    menu: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
+    trophy: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M6 9H4.5a2.5 2.5 0 010-5H6"/><path d="M18 9h1.5a2.5 2.5 0 000-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0012 0V2z"/></svg>,
+    heart: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>,
+    clipboard: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>,
+    layout: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>,
+  };
+  return icons[name] || null;
+};
+
+
+// ============================================================
+// MOCK DATA
+// ============================================================
+const mockUsers = [
+  { id: 'u1', username: 'admin', password: 'admin123', fullName: 'Supervisor IT', department: 'IT', role: 'SPV', createdAt: new Date() },
+  { id: 'u2', username: 'staff1', password: 'staff123', fullName: 'Andi Teknisi', department: 'IT', role: 'Staff', createdAt: new Date() },
+  { id: 'u3', username: 'fo1', password: 'fo123', fullName: 'Rina FO', department: 'FO', role: 'User/Dept', createdAt: new Date() },
+  { id: 'u4', username: 'fb1', password: 'fb123', fullName: 'Budi FB', department: 'FB', role: 'User/Dept', createdAt: new Date() },
+];
+
+const initialAssets = [
+  { id: 'QR-NET-001', device: 'Cisco Router 2900', type: 'Network', sn: 'CSC-29-XY-001', poNumber: 'PO-2024-001', location: 'Server Room', status: 'Good', date: '2023-01-15' },
+  { id: 'QR-POS-002', device: 'POS Terminal Epson', type: 'POS', sn: 'EPS-TM-T82-002', poNumber: 'PO-2024-002', location: 'Front Office', status: 'Good', date: '2023-03-20' },
+  { id: 'QR-PC-003', device: 'Dell OptiPlex 7090', type: 'Computer', sn: 'DL-OPT-7090-003', poNumber: 'PO-2024-003', location: 'Accounting', status: 'Repair', date: '2022-06-10' },
+  { id: 'QR-NET-004', device: 'UniFi AP AC Pro', type: 'Network', sn: 'UBQ-AP-AC-004', poNumber: 'PO-2024-004', location: 'Lobby', status: 'Good', date: '2023-08-05' },
+  { id: 'QR-POS-005', device: 'Printer Thermal Bixolon', type: 'POS', sn: 'BXL-SRP-350-005', poNumber: 'PO-2024-005', location: 'Restaurant', status: 'Broken', date: '2022-11-28' },
+  { id: 'QR-PC-006', device: 'HP ProDesk 400 G7', type: 'Computer', sn: 'HP-PD-400-006', poNumber: 'PO-2024-006', location: 'HK Office', status: 'Good', date: '2024-01-10' },
+  { id: 'QR-NET-007', device: 'MikroTik RB4011', type: 'Network', sn: 'MT-RB-4011-007', poNumber: 'PO-2024-007', location: 'Server Room', status: 'Good', date: '2023-05-18' },
+  { id: 'QR-CCTV-008', device: 'Hikvision DS-2CD2143', type: 'CCTV', sn: 'HKV-DS-2143-008', poNumber: 'PO-2024-008', location: 'Parking Area', status: 'Good', date: '2023-09-12' },
+];
+
+const initialIssues = [
+  { id: 'ISS-001', assetId: 'QR-POS-005', desc: 'Printer tidak bisa mencetak receipt, kertas sering jam', location: 'Restaurant', action: 'Dibersihkan roller dan diganti kertas thermal baru', pic: 'Andi Teknisi', status: 'Resolved', date: '2024-12-01' },
+  { id: 'ISS-002', assetId: 'QR-PC-003', desc: 'PC sering restart sendiri, blue screen error', location: 'Accounting', action: 'RAM diganti dan OS diinstall ulang', pic: 'Andi Teknisi', status: 'Resolved', date: '2024-12-05' },
+  { id: 'ISS-003', assetId: 'QR-NET-004', desc: 'WiFi di lobby sangat lambat, tamu komplain', location: 'Lobby', action: 'Channel diubah dan firmware diupdate', pic: 'Andi Teknisi', status: 'Resolved', date: '2024-12-10' },
+  { id: 'ISS-004', assetId: 'QR-POS-002', desc: 'POS terminal freeze saat checkout tamu', location: 'Front Office', action: '', pic: '', status: 'Open', date: '2024-12-18' },
+  { id: 'ISS-005', assetId: 'QR-CCTV-008', desc: 'CCTV parkir area gelap di malam hari, IR tidak menyala', location: 'Parking Area', action: '', pic: '', status: 'Open', date: '2024-12-20' },
+];
+
+const initialMaintenance = [
+  { id: 'MNT-001', assetId: 'QR-NET-001', assetName: 'Cisco Router 2900', pic: 'Andi Teknisi', status: 'Completed', date: '2024-11-15', checklist: ['Power check', 'Temperature check', 'Log review', 'Firmware version'] },
+  { id: 'MNT-002', assetId: 'QR-NET-007', assetName: 'MikroTik RB4011', pic: 'Andi Teknisi', status: 'Completed', date: '2024-11-20', checklist: ['Power check', 'Port status', 'Bandwidth test', 'Backup config'] },
+  { id: 'MNT-003', assetId: 'QR-POS-002', assetName: 'POS Terminal Epson', pic: 'Staff IT 2', status: 'Completed', date: '2024-12-01', checklist: ['Hardware check', 'Software update', 'Receipt test'] },
+  { id: 'MNT-004', assetId: 'QR-CCTV-008', assetName: 'Hikvision DS-2CD2143', pic: 'Andi Teknisi', status: 'Completed', date: '2024-12-10', checklist: ['Lens cleaning', 'IR check', 'Storage check', 'Night vision test'] },
+];
+
+
+// ============================================================
+// TOAST CONTEXT
+// ============================================================
+const ToastContext = createContext(null);
+const useToast = () => useContext(ToastContext);
+
+const ToastProvider = ({ children }) => {
+  const [toasts, setToasts] = useState([]);
+  const addToast = useCallback((message, type = 'success') => {
+    const id = Date.now() + Math.random();
+    setToasts(prev => [...prev, { id, message, type }]);
+    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 4000);
+  }, []);
+  const removeToast = (id) => setToasts(prev => prev.filter(t => t.id !== id));
+
+  const iconMap = { success: 'checkCircle', error: 'xCircle', warning: 'alertCircle', info: 'alertCircle' };
+  const colorMap = { success: 'text-green-500', error: 'text-red-500', warning: 'text-yellow-500', info: 'text-blue-500' };
+  const bgMap = { success: 'bg-green-50 border-green-200', error: 'bg-red-50 border-red-200', warning: 'bg-yellow-50 border-yellow-200', info: 'bg-blue-50 border-blue-200' };
+
+  return (
+    <ToastContext.Provider value={{ addToast }}>
+      {children}
+      <div className="fixed bottom-6 right-6 z-[9999] flex flex-col gap-3" style={{pointerEvents:'none'}}>
+        {toasts.map(toast => (
+          <div key={toast.id} className={`flex items-center gap-3 px-5 py-3.5 rounded-[2rem] border shadow-xl animate-slide-in ${bgMap[toast.type]}`} style={{pointerEvents:'auto'}}>
+            <span className={colorMap[toast.type]}><Icon name={iconMap[toast.type]} className="w-5 h-5" /></span>
+            <span className="text-sm font-medium text-slate-800">{toast.message}</span>
+            <button onClick={() => removeToast(toast.id)} className="ml-2 text-slate-400 hover:text-slate-600">
+              <Icon name="x" className="w-4 h-4" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </ToastContext.Provider>
+  );
+};
+
+// ============================================================
+// AUTH CONTEXT
+// ============================================================
+const AuthContext = createContext(null);
+const useAuth = () => useContext(AuthContext);
+
+const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(() => {
+    const saved = localStorage.getItem('coreit_user');
+    return saved ? JSON.parse(saved) : null;
+  });
+
+  const login = (username, password) => {
+    const found = mockUsers.find(u => u.username === username && u.password === password);
+    if (found) {
+      setUser(found);
+      localStorage.setItem('coreit_user', JSON.stringify(found));
+      return { success: true };
+    }
+    return { success: false, error: 'Invalid username or password' };
+  };
+
+  const register = (fullName, department, username, password) => {
+    const exists = mockUsers.find(u => u.username === username);
+    if (exists) return { success: false, error: 'Username already exists' };
+    let role = department === 'IT' ? 'Staff' : 'User/Dept';
+    const newUser = { id: `u${Date.now()}`, username, password, fullName, department, role, createdAt: new Date() };
+    mockUsers.push(newUser);
+    setUser(newUser);
+    localStorage.setItem('coreit_user', JSON.stringify(newUser));
+    return { success: true };
+  };
+
+  const logout = () => { setUser(null); localStorage.removeItem('coreit_user'); };
+
+  const isSPV = user?.role === 'SPV';
+  const isStaff = user?.role === 'Staff';
+  const isUserDept = user?.role === 'User/Dept';
+  const canAccessDashboard = isSPV || isStaff;
+  const canAccessAssets = isSPV || isStaff;
+  const canAccessMaintenance = isSPV || isStaff;
+  const canAccessAnalytics = isSPV;
+  const canRegisterAssets = isSPV;
+
+  return (
+    <AuthContext.Provider value={{ user, login, register, logout, isSPV, isStaff, isUserDept, canAccessDashboard, canAccessAssets, canAccessMaintenance, canAccessAnalytics, canRegisterAssets }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+// ============================================================
+// DATA CONTEXT
+// ============================================================
+const DataContext = createContext(null);
+const useData = () => useContext(DataContext);
+
+const DataProvider = ({ children }) => {
+  const [assets, setAssets] = useState([...initialAssets]);
+  const [issues, setIssues] = useState([...initialIssues]);
+  const [maintenance, setMaintenance] = useState([...initialMaintenance]);
+
+  const totalAssets = assets.length;
+  const openIssues = issues.filter(i => i.status === 'Open').length;
+  const maintLogs = maintenance.length;
+  const healthIndex = totalAssets > 0 ? Math.round(((totalAssets - openIssues) / totalAssets) * 100) : 100;
+
+  const getAssetById = (id) => assets.find(a => a.id === id);
+
+  const addAsset = (asset) => { setAssets(prev => [...prev, { ...asset, status: 'Good' }]); return true; };
+  const updateAsset = (assetId, updates) => { setAssets(prev => prev.map(a => a.id === assetId ? { ...a, ...updates } : a)); return true; };
+  const addIssue = (issue) => { setIssues(prev => [{ ...issue, id: `ISS-${String(prev.length+1).padStart(3,'0')}` }, ...prev]); return true; };
+  const addMaintenance = (maint) => { setMaintenance(prev => [{ ...maint, id: `MNT-${String(prev.length+1).padStart(3,'0')}` }, ...prev]); return true; };
+
+  return (
+    <DataContext.Provider value={{ assets, issues, maintenance, totalAssets, openIssues, maintLogs, healthIndex, getAssetById, addAsset, updateAsset, addIssue, addMaintenance }}>
+      {children}
+    </DataContext.Provider>
+  );
+};
+
+
+// ============================================================
+// AUTH PAGE (LOGIN / REGISTER)
+// ============================================================
+const AuthPage = () => {
+  const [isLogin, setIsLogin] = useState(true);
+  const [showPw, setShowPw] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const { login, register } = useAuth();
+  const { addToast } = useToast();
+  const [loginForm, setLoginForm] = useState({ username: '', password: '' });
+  const [regForm, setRegForm] = useState({ fullName: '', department: 'FO', username: '', password: '' });
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setTimeout(() => {
+      const result = login(loginForm.username, loginForm.password);
+      setLoading(false);
+      if (result.success) addToast('Welcome back to CORE-IT!', 'success');
+      else addToast(result.error, 'error');
+    }, 500);
+  };
+
+  const handleRegister = (e) => {
+    e.preventDefault();
+    if (!regForm.fullName || !regForm.username || !regForm.password) { addToast('Please fill all fields', 'warning'); return; }
+    setLoading(true);
+    setTimeout(() => {
+      const result = register(regForm.fullName, regForm.department, regForm.username, regForm.password);
+      setLoading(false);
+      if (result.success) addToast('Registration successful!', 'success');
+      else addToast(result.error, 'error');
+    }, 500);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="absolute top-20 left-20 w-96 h-96 bg-blue-600/10 rounded-full blur-[120px]"></div>
+      <div className="absolute bottom-20 right-20 w-80 h-80 bg-indigo-500/10 rounded-full blur-[120px]"></div>
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-400/5 rounded-full blur-[150px]"></div>
+      <div className="absolute bottom-40 left-40 w-64 h-64 bg-purple-500/8 rounded-full blur-[100px]"></div>
+
+      <div className="relative w-full max-w-md">
+        <div className="bg-white/5 backdrop-blur-3xl border border-white/10 rounded-[3.5rem] p-10 shadow-2xl">
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600/20 rounded-[1.5rem] mb-4 border border-blue-400/20">
+              <Icon name="shield" className="w-8 h-8 text-blue-400" />
+            </div>
+            <h1 className="text-3xl font-black text-white tracking-tight">CORE-IT</h1>
+            <p className="text-[10px] uppercase tracking-widest text-slate-400 mt-1">Golden Tulip Holland Resort Batu</p>
+            <p className="text-[10px] uppercase tracking-widest text-slate-500 mt-0.5">IT Asset Management System</p>
+          </div>
+
+          <div className="flex bg-white/5 rounded-[2rem] p-1 mb-6 border border-white/5">
+            <button onClick={() => setIsLogin(true)} className={`flex-1 py-2.5 rounded-[1.5rem] text-sm font-semibold transition-all duration-300 ${isLogin ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-slate-400 hover:text-white'}`}>Sign In</button>
+            <button onClick={() => setIsLogin(false)} className={`flex-1 py-2.5 rounded-[1.5rem] text-sm font-semibold transition-all duration-300 ${!isLogin ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-slate-400 hover:text-white'}`}>Register</button>
+          </div>
+
+          {isLogin ? (
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label className="text-[10px] uppercase tracking-widest text-slate-400 mb-2 block font-semibold">Username</label>
+                <input type="text" value={loginForm.username} onChange={(e) => setLoginForm({...loginForm, username: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-[2rem] px-5 py-3.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all" placeholder="Enter username" />
+              </div>
+              <div className="relative">
+                <label className="text-[10px] uppercase tracking-widest text-slate-400 mb-2 block font-semibold">Password</label>
+                <input type={showPw ? 'text' : 'password'} value={loginForm.password} onChange={(e) => setLoginForm({...loginForm, password: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-[2rem] px-5 py-3.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all" placeholder="Enter password" />
+                <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-4 top-[38px] text-slate-400 hover:text-white">
+                  <Icon name={showPw ? 'eyeOff' : 'eye'} className="w-4 h-4" />
+                </button>
+              </div>
+              <button type="submit" disabled={loading} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-[2rem] shadow-xl shadow-blue-600/30 transition-all duration-300 flex items-center justify-center gap-2 mt-6 disabled:opacity-50">
+                <Icon name="logIn" className="w-4 h-4" />
+                {loading ? 'Signing In...' : 'Sign In'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleRegister} className="space-y-3">
+              <div>
+                <label className="text-[10px] uppercase tracking-widest text-slate-400 mb-1.5 block font-semibold">Full Name</label>
+                <input type="text" value={regForm.fullName} onChange={(e) => setRegForm({...regForm, fullName: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-[2rem] px-5 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all text-sm" placeholder="Your full name" />
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-widest text-slate-400 mb-1.5 block font-semibold">Department</label>
+                <select value={regForm.department} onChange={(e) => setRegForm({...regForm, department: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-[2rem] px-5 py-3 text-white focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all text-sm">
+                  <option value="FO" className="bg-slate-800">Front Office (FO)</option>
+                  <option value="FB" className="bg-slate-800">Food & Beverage (FB)</option>
+                  <option value="HK" className="bg-slate-800">Housekeeping (HK)</option>
+                  <option value="IT" className="bg-slate-800">Information Technology (IT)</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-widest text-slate-400 mb-1.5 block font-semibold">Username</label>
+                <input type="text" value={regForm.username} onChange={(e) => setRegForm({...regForm, username: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-[2rem] px-5 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all text-sm" placeholder="Choose a username" />
+              </div>
+              <div className="relative">
+                <label className="text-[10px] uppercase tracking-widest text-slate-400 mb-1.5 block font-semibold">Password</label>
+                <input type={showPw ? 'text' : 'password'} value={regForm.password} onChange={(e) => setRegForm({...regForm, password: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-[2rem] px-5 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all text-sm" placeholder="Create password" />
+                <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-4 top-[34px] text-slate-400 hover:text-white"><Icon name={showPw ? 'eyeOff' : 'eye'} className="w-4 h-4" /></button>
+              </div>
+              <div className="pt-1">
+                <p className="text-[10px] text-slate-500 mb-3">* IT department → Staff role | Other departments → User/Dept role</p>
+                <button type="submit" disabled={loading} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-[2rem] shadow-xl shadow-blue-600/30 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50">
+                  <Icon name="userPlus" className="w-4 h-4" />
+                  {loading ? 'Creating Account...' : 'Create Account'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="mt-6 pt-4 border-t border-white/5">
+            <p className="text-[10px] uppercase tracking-widest text-slate-500 text-center mb-2">Demo Accounts</p>
+            <div className="grid grid-cols-3 gap-2 text-[9px] text-slate-400">
+              <div className="text-center bg-white/5 rounded-xl p-2"><p className="font-bold text-blue-400">SPV</p><p>admin</p><p>admin123</p></div>
+              <div className="text-center bg-white/5 rounded-xl p-2"><p className="font-bold text-green-400">Staff</p><p>staff1</p><p>staff123</p></div>
+              <div className="text-center bg-white/5 rounded-xl p-2"><p className="font-bold text-yellow-400">User</p><p>fo1</p><p>fo123</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+const Dashboard = () => {
+  const { totalAssets, openIssues, healthIndex, maintLogs, issues, assets } = useData();
+  const recentIssues = [...issues].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 3);
+
+  const metrics = [
+    { label: 'Total Assets', value: totalAssets, icon: 'monitor', color: 'bg-blue-900', shadow: 'shadow-blue-900/20' },
+    { label: 'Open Issues', value: openIssues, icon: 'alertTriangle', color: 'bg-red-500', shadow: 'shadow-red-500/20' },
+    { label: 'Health Index', value: `${healthIndex}%`, icon: 'activity', color: 'bg-green-600', shadow: 'shadow-green-600/20' },
+    { label: 'Maint Logs', value: maintLogs, icon: 'wrench', color: 'bg-indigo-600', shadow: 'shadow-indigo-600/20' },
+  ];
+
+  const getStatusBadge = (s) => ({ Open: 'bg-red-100 text-red-700', Resolved: 'bg-green-100 text-green-700' }[s] || 'bg-slate-100 text-slate-700');
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      <div>
+        <h1 className="text-2xl font-black text-blue-900">Dashboard</h1>
+        <p className="text-[10px] uppercase tracking-widest text-slate-500 mt-1">System Overview & Status Monitor</p>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {metrics.map((m, i) => (
+          <div key={i} className={`${m.color} rounded-[3.5rem] p-6 text-white shadow-2xl ${m.shadow} relative overflow-hidden`}>
+            <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 rounded-full -mr-8 -mt-8"></div>
+            <div className="relative">
+              <Icon name={m.icon} className="w-6 h-6 mb-3 opacity-80" />
+              <p className="text-3xl font-black">{m.value}</p>
+              <p className="text-[10px] uppercase tracking-widest mt-1 opacity-70">{m.label}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div>
+        <h2 className="text-lg font-black text-blue-900 mb-3">Recent Issue Reports</h2>
+        <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-4">Latest 3 Submitted Issues</p>
+        <div className="grid gap-4 md:grid-cols-3">
+          {recentIssues.map((issue) => {
+            const asset = assets.find(a => a.id === issue.assetId);
+            return (
+              <div key={issue.id} className="bg-white rounded-[3.5rem] p-6 shadow-xl border border-slate-100 hover:shadow-2xl transition-all duration-300">
+                <div className="flex items-start justify-between mb-3">
+                  <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase ${getStatusBadge(issue.status)}`}>{issue.status}</span>
+                  <span className="text-[10px] text-slate-400">{issue.id}</span>
+                </div>
+                <h3 className="font-bold text-slate-800 text-sm mb-2 line-clamp-2">{issue.desc}</h3>
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs text-slate-500"><Icon name="monitor" className="w-3.5 h-3.5" /><span>{asset?.device || issue.assetId}</span></div>
+                  <div className="flex items-center gap-2 text-xs text-slate-500"><Icon name="mapPin" className="w-3.5 h-3.5" /><span>{issue.location}</span></div>
+                  <div className="flex items-center gap-2 text-xs text-slate-500"><Icon name="clock" className="w-3.5 h-3.5" /><span>{issue.date}</span></div>
+                </div>
+                {issue.action && (
+                  <div className="mt-3 pt-3 border-t border-slate-100">
+                    <p className="text-xs text-blue-700 italic font-medium">"{issue.action}"</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+// ============================================================
+// ISSUE TAB
+// ============================================================
+const IssueTab = () => {
+  const { issues, assets, addIssue, getAssetById } = useData();
+  const { user } = useAuth();
+  const { addToast } = useToast();
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState({ assetId: '', desc: '', location: '', action: '' });
+
+  useEffect(() => {
+    if (form.assetId) {
+      const asset = getAssetById(form.assetId);
+      if (asset) setForm(prev => ({ ...prev, location: asset.location }));
+    }
+  }, [form.assetId]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.assetId || !form.desc || !form.location) { addToast('Please fill Asset ID, Description, and Location', 'warning'); return; }
+    const newIssue = { assetId: form.assetId, desc: form.desc, location: form.location, action: form.action || '', pic: form.action ? user.fullName : '', status: form.action ? 'Resolved' : 'Open', date: new Date().toISOString().split('T')[0] };
+    addIssue(newIssue);
+    addToast('Issue reported successfully!', 'success');
+    setForm({ assetId: '', desc: '', location: '', action: '' });
+    setShowForm(false);
+  };
+
+  const getStatusBadge = (s) => ({ Open: 'bg-red-100 text-red-700', Resolved: 'bg-green-100 text-green-700' }[s] || 'bg-slate-100 text-slate-700');
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-black text-blue-900">Issue Reports</h1>
+          <p className="text-[10px] uppercase tracking-widest text-slate-500 mt-1">Trouble Ticketing System</p>
+        </div>
+        <button onClick={() => setShowForm(!showForm)} className="bg-blue-900 text-white px-6 py-3 rounded-[2rem] font-bold text-sm shadow-xl shadow-blue-900/20 hover:bg-blue-800 transition-all flex items-center gap-2">
+          <Icon name="alertTriangle" className="w-4 h-4" />Report Issue
+        </button>
+      </div>
+
+      {showForm && (
+        <div className="bg-white rounded-[3.5rem] p-8 shadow-xl border border-slate-100 animate-fade-in">
+          <h2 className="font-black text-blue-900 text-lg mb-4">New Issue Report</h2>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 block font-semibold">Asset Identity (QR Code / ID)</label>
+              <div className="flex gap-2">
+                <input type="text" value={form.assetId} onChange={(e) => setForm({...form, assetId: e.target.value})} className="flex-1 bg-slate-50 border border-slate-200 rounded-[2rem] px-5 py-3.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" placeholder="e.g. QR-POS-002" />
+                <button type="button" className="bg-blue-900 text-white px-4 py-3.5 rounded-[2rem] hover:bg-blue-800 transition-all shadow-lg" title="Scan QR (requires camera)">
+                  <Icon name="camera" className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 block font-semibold">Detailed Description</label>
+              <textarea value={form.desc} onChange={(e) => setForm({...form, desc: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-[2rem] px-5 py-3.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all min-h-[100px] resize-none" placeholder="Describe the issue in detail..." />
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 block font-semibold">Area Location</label>
+              <input type="text" value={form.location} onChange={(e) => setForm({...form, location: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-[2rem] px-5 py-3.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" placeholder="Auto-filled from asset or enter manually" />
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 block font-semibold">Action Taken (Optional)</label>
+              <textarea value={form.action} onChange={(e) => setForm({...form, action: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-[2rem] px-5 py-3.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all min-h-[80px] resize-none" placeholder="What action has been taken?" />
+            </div>
+            <div className="flex gap-3 pt-2">
+              <button type="submit" className="flex-1 bg-blue-900 text-white font-bold py-3.5 rounded-[2rem] shadow-xl shadow-blue-900/20 hover:bg-blue-800 transition-all flex items-center justify-center gap-2"><Icon name="send" className="w-4 h-4" />Submit Report</button>
+              <button type="button" onClick={() => setShowForm(false)} className="px-6 py-3.5 rounded-[2rem] border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition-all">Cancel</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <div className="space-y-4">
+        {issues.map((issue) => {
+          const asset = assets.find(a => a.id === issue.assetId);
+          return (
+            <div key={issue.id} className="bg-white rounded-[3.5rem] p-6 shadow-xl border border-slate-100 hover:shadow-2xl transition-all duration-300">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase ${getStatusBadge(issue.status)}`}>{issue.status}</span>
+                  <span className="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">{issue.id}</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs text-slate-400"><Icon name="clock" className="w-3.5 h-3.5" />{issue.date}</div>
+              </div>
+              <h3 className="font-bold text-slate-800 mb-3">{issue.desc}</h3>
+              <div className="flex flex-wrap gap-4 text-xs text-slate-500">
+                <div className="flex items-center gap-1.5"><Icon name="qrCode" className="w-3.5 h-3.5" /><span>{issue.assetId}</span></div>
+                <div className="flex items-center gap-1.5"><Icon name="monitor" className="w-3.5 h-3.5" /><span>{asset?.device || 'Unknown'}</span></div>
+                <div className="flex items-center gap-1.5"><Icon name="mapPin" className="w-3.5 h-3.5" /><span>{issue.location}</span></div>
+                {issue.pic && <div className="flex items-center gap-1.5"><Icon name="user" className="w-3.5 h-3.5" /><span>{issue.pic}</span></div>}
+              </div>
+              {issue.action && (
+                <div className="mt-4 bg-blue-50 rounded-[2rem] p-4 border border-blue-100">
+                  <p className="text-[10px] uppercase tracking-widest text-blue-500 font-semibold mb-1">Action Taken</p>
+                  <p className="text-sm text-blue-700 italic font-medium">"{issue.action}"</p>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+
+// ============================================================
+// ASSET TAB
+// ============================================================
+const AssetTab = () => {
+  const { assets, addAsset, updateAsset } = useData();
+  const { canRegisterAssets } = useAuth();
+  const { addToast } = useToast();
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState({ location: '', status: '' });
+  const [form, setForm] = useState({ id: '', device: '', type: 'Network', sn: '', poNumber: '', date: '', location: '' });
+  const categories = ['Network', 'POS', 'Computer', 'CCTV', 'Printer', 'Phone', 'Server', 'Other'];
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.id || !form.device || !form.sn || !form.location) { addToast('Please fill all required fields', 'warning'); return; }
+    addAsset(form);
+    addToast('Asset registered successfully!', 'success');
+    setForm({ id: '', device: '', type: 'Network', sn: '', poNumber: '', date: '', location: '' });
+    setShowForm(false);
+  };
+
+  const handleUpdate = (assetId) => {
+    const updates = {};
+    if (editForm.location) updates.location = editForm.location;
+    if (editForm.status) updates.status = editForm.status;
+    if (!Object.keys(updates).length) { addToast('No changes to save', 'warning'); return; }
+    updateAsset(assetId, updates);
+    addToast('Asset updated!', 'success');
+    setEditingId(null);
+  };
+
+  const startEdit = (asset) => { setEditingId(asset.id); setEditForm({ location: asset.location, status: asset.status }); };
+
+  const calculateAge = (d) => {
+    if (!d) return 'N/A';
+    const months = (new Date().getFullYear() - new Date(d).getFullYear()) * 12 + (new Date().getMonth() - new Date(d).getMonth());
+    if (months < 12) return `${months}mo`;
+    const y = Math.floor(months / 12); const r = months % 12;
+    return r > 0 ? `${y}y ${r}m` : `${y}y`;
+  };
+
+  const getStatusBadge = (s) => ({ Good: 'bg-green-100 text-green-700', Broken: 'bg-red-100 text-red-700', Repair: 'bg-yellow-100 text-yellow-700' }[s] || 'bg-slate-100 text-slate-700');
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-black text-blue-900">Assets</h1>
+          <p className="text-[10px] uppercase tracking-widest text-slate-500 mt-1">IT Inventory Management</p>
+        </div>
+        {canRegisterAssets && (
+          <button onClick={() => setShowForm(!showForm)} className="bg-blue-900 text-white px-6 py-3 rounded-[2rem] font-bold text-sm shadow-xl shadow-blue-900/20 hover:bg-blue-800 transition-all flex items-center gap-2">
+            <Icon name="plus" className="w-4 h-4" />Register Asset
+          </button>
+        )}
+      </div>
+
+      {showForm && canRegisterAssets && (
+        <div className="bg-white rounded-[3.5rem] p-8 shadow-xl border border-slate-100 animate-fade-in">
+          <h2 className="font-black text-blue-900 text-lg mb-4">Register New Asset</h2>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 block font-semibold">QR Code ID *</label>
+                <div className="flex gap-2">
+                  <input type="text" value={form.id} onChange={(e) => setForm({...form, id: e.target.value})} className="flex-1 bg-slate-50 border border-slate-200 rounded-[2rem] px-5 py-3.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="QR-XXX-001" />
+                  <button type="button" className="bg-blue-900 text-white px-4 py-3.5 rounded-[2rem] hover:bg-blue-800 shadow-lg"><Icon name="camera" className="w-5 h-5" /></button>
+                </div>
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 block font-semibold">Device Name *</label>
+                <input type="text" value={form.device} onChange={(e) => setForm({...form, device: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-[2rem] px-5 py-3.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="e.g. Cisco Router 2900" />
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 block font-semibold">Category *</label>
+                <select value={form.type} onChange={(e) => setForm({...form, type: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-[2rem] px-5 py-3.5 text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 appearance-none">
+                  {categories.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 block font-semibold">Serial Number *</label>
+                <input type="text" value={form.sn} onChange={(e) => setForm({...form, sn: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-[2rem] px-5 py-3.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="Serial number" />
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 block font-semibold">PO Number</label>
+                <input type="text" value={form.poNumber} onChange={(e) => setForm({...form, poNumber: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-[2rem] px-5 py-3.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="PO-2024-XXX" />
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 block font-semibold">Purchase Date</label>
+                <input type="date" value={form.date} onChange={(e) => setForm({...form, date: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-[2rem] px-5 py-3.5 text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+              </div>
+              <div className="md:col-span-2">
+                <label className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 block font-semibold">Area Location *</label>
+                <input type="text" value={form.location} onChange={(e) => setForm({...form, location: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-[2rem] px-5 py-3.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="e.g. Server Room, Front Office" />
+              </div>
+            </div>
+            <div className="flex gap-3 pt-2">
+              <button type="submit" className="flex-1 bg-blue-900 text-white font-bold py-3.5 rounded-[2rem] shadow-xl shadow-blue-900/20 hover:bg-blue-800 transition-all flex items-center justify-center gap-2"><Icon name="plus" className="w-4 h-4" />Register Asset</button>
+              <button type="button" onClick={() => setShowForm(false)} className="px-6 py-3.5 rounded-[2rem] border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50">Cancel</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {assets.map((asset) => (
+          <div key={asset.id} className="bg-white rounded-[3.5rem] p-6 shadow-xl border border-slate-100 hover:shadow-2xl transition-all duration-300">
+            <div className="flex items-start justify-between mb-3">
+              <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase ${getStatusBadge(asset.status)}`}>{asset.status}</span>
+              <span className="text-[10px] uppercase tracking-widest text-slate-400 font-semibold bg-slate-50 px-2 py-1 rounded-full">{asset.type}</span>
+            </div>
+            <h3 className="font-black text-slate-800 text-lg mb-1">{asset.device}</h3>
+            <div className="space-y-1.5 mb-3">
+              <div className="flex items-center gap-2 text-xs text-slate-500"><Icon name="qrCode" className="w-3.5 h-3.5" /><span className="font-mono">{asset.id}</span></div>
+              <div className="flex items-center gap-2 text-xs text-slate-500"><Icon name="hash" className="w-3.5 h-3.5" /><span>SN: {asset.sn}</span></div>
+              <div className="flex items-center gap-2 text-xs text-slate-500"><Icon name="package" className="w-3.5 h-3.5" /><span>PO: {asset.poNumber}</span></div>
+              <div className="flex items-center gap-2 text-xs text-slate-500"><Icon name="mapPin" className="w-3.5 h-3.5" /><span>{asset.location}</span></div>
+              <div className="flex items-center gap-2 text-xs text-slate-500"><Icon name="calendar" className="w-3.5 h-3.5" /><span>Age: {calculateAge(asset.date)}</span></div>
+            </div>
+            {editingId === asset.id ? (
+              <div className="mt-3 pt-3 border-t border-slate-100 space-y-3">
+                <div>
+                  <label className="text-[10px] uppercase tracking-widest text-slate-500 mb-1 block font-semibold">Location</label>
+                  <input type="text" value={editForm.location} onChange={(e) => setEditForm({...editForm, location: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-[2rem] px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+                </div>
+                <div>
+                  <label className="text-[10px] uppercase tracking-widest text-slate-500 mb-1 block font-semibold">Status</label>
+                  <select value={editForm.status} onChange={(e) => setEditForm({...editForm, status: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-[2rem] px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500 appearance-none">
+                    <option value="Good">Good</option><option value="Broken">Broken</option><option value="Repair">Repair</option>
+                  </select>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => handleUpdate(asset.id)} className="flex-1 bg-green-600 text-white font-bold py-2.5 rounded-[2rem] text-sm flex items-center justify-center gap-1.5 hover:bg-green-700"><Icon name="save" className="w-3.5 h-3.5" />Save</button>
+                  <button onClick={() => setEditingId(null)} className="px-4 py-2.5 rounded-[2rem] border border-slate-200 text-slate-600 text-sm hover:bg-slate-50">Cancel</button>
+                </div>
+              </div>
+            ) : (
+              <button onClick={() => startEdit(asset)} className="mt-3 w-full bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold py-2.5 rounded-[2rem] text-sm flex items-center justify-center gap-1.5 transition-all border border-slate-200">
+                <Icon name="edit" className="w-3.5 h-3.5" />Update Asset
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+
+// ============================================================
+// MAINTENANCE TAB
+// ============================================================
+const MaintenanceTab = () => {
+  const { maintenance, assets, addMaintenance, getAssetById } = useData();
+  const { user } = useAuth();
+  const { addToast } = useToast();
+  const [scannedAsset, setScannedAsset] = useState(null);
+  const [checklist, setChecklist] = useState([]);
+  const [newCheckItem, setNewCheckItem] = useState('');
+  const [manualId, setManualId] = useState('');
+
+  const defaultChecklist = ['Power check', 'Physical inspection', 'Connection test', 'Performance check', 'Firmware/Software version', 'Cleaning'];
+
+  const handleAssetLookup = () => {
+    if (!manualId.trim()) { addToast('Enter an Asset ID', 'warning'); return; }
+    const asset = getAssetById(manualId.trim());
+    if (asset) {
+      setScannedAsset(asset);
+      setChecklist(defaultChecklist.map(item => ({ text: item, checked: false })));
+      addToast(`Asset found: ${asset.device}`, 'success');
+    } else { addToast('Asset not found in database', 'error'); }
+  };
+
+  const toggleCheckItem = (i) => setChecklist(prev => prev.map((item, idx) => idx === i ? { ...item, checked: !item.checked } : item));
+
+  const addCheckItem = () => {
+    if (newCheckItem.trim()) { setChecklist(prev => [...prev, { text: newCheckItem.trim(), checked: false }]); setNewCheckItem(''); }
+  };
+
+  const submitMaintenance = () => {
+    if (!scannedAsset) return;
+    const completed = checklist.filter(i => i.checked);
+    if (completed.length === 0) { addToast('Complete at least one item', 'warning'); return; }
+    addMaintenance({ assetId: scannedAsset.id, assetName: scannedAsset.device, pic: user.fullName, status: 'Completed', date: new Date().toISOString().split('T')[0], checklist: completed.map(i => i.text) });
+    addToast('Maintenance log saved!', 'success');
+    setScannedAsset(null); setChecklist([]); setManualId('');
+  };
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      <div>
+        <h1 className="text-2xl font-black text-blue-900">Maintenance</h1>
+        <p className="text-[10px] uppercase tracking-widest text-slate-500 mt-1">Preventive Maintenance & Logs</p>
+      </div>
+
+      {!scannedAsset ? (
+        <div className="bg-white rounded-[3.5rem] p-10 shadow-xl border border-slate-100 text-center">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-50 rounded-[2rem] mb-4">
+            <Icon name="qrCode" className="w-10 h-10 text-blue-900" />
+          </div>
+          <h2 className="text-xl font-black text-blue-900 mb-2">Start Maintenance</h2>
+          <p className="text-slate-500 text-sm mb-6">Scan or enter an asset ID to begin preventive maintenance</p>
+          <div className="flex gap-2 max-w-sm mx-auto">
+            <input type="text" value={manualId} onChange={(e) => setManualId(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleAssetLookup()} className="flex-1 bg-slate-50 border border-slate-200 rounded-[2rem] px-5 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500" placeholder="Enter Asset ID..." />
+            <button onClick={handleAssetLookup} className="bg-blue-900 text-white px-5 py-3 rounded-[2rem] font-bold text-sm shadow-xl shadow-blue-900/20 hover:bg-blue-800 transition-all">Start</button>
+          </div>
+        </div>
+      ) : (
+        <div className="bg-white rounded-[3.5rem] p-8 shadow-xl border border-slate-100 animate-fade-in">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="font-black text-blue-900 text-lg">{scannedAsset.device}</h2>
+              <p className="text-xs text-slate-500">{scannedAsset.id} • {scannedAsset.location}</p>
+            </div>
+            <button onClick={() => { setScannedAsset(null); setManualId(''); }} className="text-slate-400 hover:text-slate-600"><Icon name="x" className="w-5 h-5" /></button>
+          </div>
+          <p className="text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-3">Maintenance Checklist</p>
+          <div className="space-y-2 mb-4">
+            {checklist.map((item, i) => (
+              <label key={i} className={`flex items-center gap-3 p-3 rounded-[1.5rem] cursor-pointer transition-all ${item.checked ? 'bg-green-50 border border-green-200' : 'bg-slate-50 border border-slate-100'}`}>
+                <input type="checkbox" checked={item.checked} onChange={() => toggleCheckItem(i)} className="w-5 h-5 rounded-lg accent-green-600" />
+                <span className={`text-sm ${item.checked ? 'text-green-700 line-through' : 'text-slate-700'}`}>{item.text}</span>
+              </label>
+            ))}
+          </div>
+          <div className="flex gap-2 mb-4">
+            <input type="text" value={newCheckItem} onChange={(e) => setNewCheckItem(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addCheckItem()} className="flex-1 bg-slate-50 border border-slate-200 rounded-[2rem] px-4 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:border-blue-500" placeholder="Add custom check item..." />
+            <button onClick={addCheckItem} className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-[2rem] text-sm font-semibold">Add</button>
+          </div>
+          <button onClick={submitMaintenance} className="w-full bg-green-600 text-white font-bold py-3.5 rounded-[2rem] shadow-xl shadow-green-600/20 hover:bg-green-700 transition-all flex items-center justify-center gap-2">
+            <Icon name="checkCircle" className="w-4 h-4" />Complete Maintenance
+          </button>
+        </div>
+      )}
+
+      <div>
+        <h2 className="text-lg font-black text-blue-900 mb-3">Maintenance Archive</h2>
+        <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-4">Historical Logs</p>
+        <div className="space-y-3">
+          {maintenance.length === 0 ? (
+            <div className="bg-white rounded-[3.5rem] p-8 shadow-xl text-center"><Icon name="clipboard" className="w-10 h-10 text-slate-300 mx-auto mb-2" /><p className="text-slate-500 text-sm">No maintenance logs yet</p></div>
+          ) : maintenance.map((m) => (
+            <div key={m.id} className="bg-white rounded-[3.5rem] p-6 shadow-xl border border-slate-100">
+              <div className="flex items-start justify-between mb-2">
+                <div><h3 className="font-bold text-slate-800">{m.assetName}</h3><p className="text-xs text-slate-500">{m.assetId}</p></div>
+                <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase bg-green-100 text-green-700">{m.status}</span>
+              </div>
+              <div className="flex flex-wrap gap-3 text-xs text-slate-500 mb-3">
+                <div className="flex items-center gap-1.5"><Icon name="user" className="w-3.5 h-3.5" /><span>{m.pic}</span></div>
+                <div className="flex items-center gap-1.5"><Icon name="clock" className="w-3.5 h-3.5" /><span>{m.date}</span></div>
+              </div>
+              {m.checklist && <div className="flex flex-wrap gap-1.5">{m.checklist.map((item, i) => <span key={i} className="bg-slate-50 px-2.5 py-1 rounded-full text-[10px] text-slate-600 border border-slate-100">{item}</span>)}</div>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+// ============================================================
+// ANALYTICS TAB (SPV ONLY)
+// ============================================================
+const AnalyticsTab = () => {
+  const { assets, issues, maintenance, totalAssets, openIssues, healthIndex, maintLogs } = useData();
+
+  const metrics = [
+    { label: 'Total Assets', value: totalAssets, icon: 'monitor', color: 'bg-blue-900', shadow: 'shadow-blue-900/20' },
+    { label: 'Open Issues', value: openIssues, icon: 'alertTriangle', color: 'bg-red-500', shadow: 'shadow-red-500/20' },
+    { label: 'Health Index', value: `${healthIndex}%`, icon: 'activity', color: 'bg-green-600', shadow: 'shadow-green-600/20' },
+    { label: 'Maint Logs', value: maintLogs, icon: 'wrench', color: 'bg-indigo-600', shadow: 'shadow-indigo-600/20' },
+  ];
+
+  // Issue Map per Location
+  const locationIssues = issues.reduce((acc, i) => { acc[i.location] = (acc[i.location] || 0) + 1; return acc; }, {});
+  const totalIssueCount = issues.length;
+  const locationData = Object.entries(locationIssues).map(([loc, count]) => ({ loc, count, pct: totalIssueCount > 0 ? Math.round((count / totalIssueCount) * 100) : 0 })).sort((a, b) => b.count - a.count);
+
+  // Category Distribution
+  const catCount = assets.reduce((acc, a) => { acc[a.type] = (acc[a.type] || 0) + 1; return acc; }, {});
+  const categoryData = Object.entries(catCount).map(([cat, count]) => ({ cat, count })).sort((a, b) => b.count - a.count);
+
+  // Device Health Monitor
+  const deviceHealth = assets.map(asset => {
+    const ai = issues.filter(i => i.assetId === asset.id).length;
+    const am = maintenance.filter(m => m.assetId === asset.id).length;
+    const total = ai + am;
+    let health = total > 0 ? Math.round((am / total) * 100) : 100;
+    health = Math.min(health, 100);
+    let color = 'bg-green-500';
+    if (health < 40) color = 'bg-red-500';
+    else if (health < 70) color = 'bg-yellow-500';
+    return { ...asset, health, color, ai, am };
+  });
+
+  // Top Performance PIC
+  const picPerf = issues.reduce((acc, i) => { if (i.pic && i.status === 'Resolved') acc[i.pic] = (acc[i.pic] || 0) + 1; return acc; }, {});
+  const picRanking = Object.entries(picPerf).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      <div>
+        <h1 className="text-2xl font-black text-blue-900">Analytics</h1>
+        <p className="text-[10px] uppercase tracking-widest text-slate-500 mt-1">Performance & Health Metrics</p>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {metrics.map((m, i) => (
+          <div key={i} className={`${m.color} rounded-[3.5rem] p-6 text-white shadow-2xl ${m.shadow} relative overflow-hidden`}>
+            <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 rounded-full -mr-8 -mt-8"></div>
+            <div className="relative"><Icon name={m.icon} className="w-6 h-6 mb-3 opacity-80" /><p className="text-3xl font-black">{m.value}</p><p className="text-[10px] uppercase tracking-widest mt-1 opacity-70">{m.label}</p></div>
+          </div>
+        ))}
+      </div>
+
+      {/* Issue Map per Location */}
+      <div className="bg-white rounded-[3.5rem] p-8 shadow-xl border border-slate-100">
+        <div className="flex items-center gap-2 mb-1"><Icon name="mapPin" className="w-5 h-5 text-blue-900" /><h2 className="text-lg font-black text-blue-900">Issue Map per Location</h2></div>
+        <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-6">Distribution of issues by area</p>
+        <div className="space-y-4">
+          {locationData.map((l, i) => (
+            <div key={i}>
+              <div className="flex items-center justify-between mb-1.5"><span className="text-sm font-semibold text-slate-700">{l.loc}</span><span className="text-xs text-slate-500">{l.count} issues ({l.pct}%)</span></div>
+              <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden"><div className="h-full bg-gradient-to-r from-blue-600 to-blue-900 rounded-full transition-all duration-500" style={{width: `${l.pct}%`}}></div></div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Category Distribution */}
+      <div className="bg-white rounded-[3.5rem] p-8 shadow-xl border border-slate-100">
+        <div className="flex items-center gap-2 mb-1"><Icon name="barChart" className="w-5 h-5 text-blue-900" /><h2 className="text-lg font-black text-blue-900">Category Distribution</h2></div>
+        <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-6">Assets per category</p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {categoryData.map((c, i) => (
+            <div key={i} className="bg-slate-50 rounded-[2.5rem] p-5 text-center border border-slate-100">
+              <p className="text-4xl font-black text-blue-900">{c.count}</p>
+              <p className="text-[10px] uppercase tracking-widest text-slate-500 mt-1 font-semibold">{c.cat}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Device Health Monitor */}
+      <div className="bg-white rounded-[3.5rem] p-8 shadow-xl border border-slate-100">
+        <div className="flex items-center gap-2 mb-1"><Icon name="heart" className="w-5 h-5 text-blue-900" /><h2 className="text-lg font-black text-blue-900">Device Health Monitor</h2></div>
+        <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-6">Health = (Maint / (Issues + Maint)) × 100</p>
+        <div className="space-y-3">
+          {deviceHealth.map((d, i) => (
+            <div key={i} className="flex items-center gap-4 bg-slate-50 rounded-[2rem] p-4 border border-slate-100">
+              <div className={`w-3.5 h-3.5 rounded-full ${d.color} shadow-lg`}></div>
+              <div className="flex-1 min-w-0"><p className="text-sm font-bold text-slate-800 truncate">{d.device}</p><p className="text-[10px] text-slate-500">{d.id} • {d.location}</p></div>
+              <div className="text-right"><p className="text-lg font-black text-blue-900">{d.health}%</p><p className="text-[9px] text-slate-400">{d.am}M / {d.ai}I</p></div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Top Performance PIC */}
+      <div className="bg-white rounded-[3.5rem] p-8 shadow-xl border border-slate-100">
+        <div className="flex items-center gap-2 mb-1"><Icon name="trophy" className="w-5 h-5 text-blue-900" /><h2 className="text-lg font-black text-blue-900">Top Performance PIC</h2></div>
+        <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-6">Leaderboard by resolved issues</p>
+        <div className="space-y-3">
+          {picRanking.length === 0 ? <p className="text-slate-400 text-sm text-center py-4">No performance data yet</p> : picRanking.map((p, i) => (
+            <div key={i} className={`flex items-center gap-4 rounded-[2rem] p-5 border ${i === 0 ? 'bg-blue-900 text-white shadow-2xl shadow-blue-900/30' : 'bg-slate-50 border-slate-100'}`}>
+              <div className={`w-10 h-10 rounded-[1rem] flex items-center justify-center font-black text-lg ${i === 0 ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-900'}`}>#{i + 1}</div>
+              <div className="flex-1"><p className={`font-bold ${i === 0 ? 'text-white' : 'text-slate-800'}`}>{p.name}</p><p className={`text-[10px] uppercase tracking-widest ${i === 0 ? 'text-blue-200' : 'text-slate-500'}`}>{p.count} Issues Resolved</p></div>
+              <div className={`text-3xl font-black ${i === 0 ? 'text-white' : 'text-blue-900'}`}>{p.count}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+// ============================================================
+// APP SHELL (NAVIGATION + MAIN LAYOUT)
+// ============================================================
+const AppContent = () => {
+  const { user, logout, canAccessDashboard, canAccessAssets, canAccessMaintenance, canAccessAnalytics, isUserDept } = useAuth();
+  const [activeTab, setActiveTab] = useState(isUserDept ? 'issues' : 'dashboard');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (isUserDept && activeTab !== 'issues') setActiveTab('issues');
+  }, [isUserDept]);
+
+  if (!user) return <AuthPage />;
+
+  const navItems = [];
+  if (canAccessDashboard) navItems.push({ id: 'dashboard', label: 'Dashboard', icon: 'layout' });
+  navItems.push({ id: 'issues', label: 'Issues', icon: 'alertTriangle' });
+  if (canAccessAssets) navItems.push({ id: 'assets', label: 'Assets', icon: 'package' });
+  if (canAccessMaintenance) navItems.push({ id: 'maintenance', label: 'Maintenance', icon: 'wrench' });
+  if (canAccessAnalytics) navItems.push({ id: 'analytics', label: 'Analytics', icon: 'barChart' });
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'dashboard': return canAccessDashboard ? <Dashboard /> : <IssueTab />;
+      case 'issues': return <IssueTab />;
+      case 'assets': return canAccessAssets ? <AssetTab /> : <IssueTab />;
+      case 'maintenance': return canAccessMaintenance ? <MaintenanceTab /> : <IssueTab />;
+      case 'analytics': return canAccessAnalytics ? <AnalyticsTab /> : <IssueTab />;
+      default: return <Dashboard />;
+    }
+  };
+
+  const getRoleBadge = () => ({ SPV: 'bg-blue-100 text-blue-700', Staff: 'bg-green-100 text-green-700', 'User/Dept': 'bg-yellow-100 text-yellow-700' }[user.role] || 'bg-slate-100 text-slate-700');
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <header className="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-blue-900 rounded-xl flex items-center justify-center shadow-lg shadow-blue-900/20"><Icon name="shield" className="w-5 h-5 text-white" /></div>
+              <div><h1 className="text-lg font-black text-blue-900 leading-none">CORE-IT</h1><p className="text-[8px] uppercase tracking-widest text-slate-400">Golden Tulip Holland Resort</p></div>
+            </div>
+
+            <nav className="hidden md:flex items-center gap-1">
+              {navItems.map((item) => (
+                <button key={item.id} onClick={() => setActiveTab(item.id)} className={`flex items-center gap-2 px-4 py-2 rounded-[1.5rem] text-sm font-semibold transition-all duration-200 ${activeTab === item.id ? 'bg-blue-900 text-white shadow-lg shadow-blue-900/20' : 'text-slate-500 hover:text-blue-900 hover:bg-slate-50'}`}>
+                  <Icon name={item.icon} className="w-4 h-4" />{item.label}
+                </button>
+              ))}
+            </nav>
+
+            <div className="flex items-center gap-3">
+              <div className="hidden sm:flex items-center gap-2">
+                <div className="text-right">
+                  <p className="text-sm font-bold text-slate-800 leading-none">{user.fullName}</p>
+                  <div className="flex items-center gap-1.5 justify-end mt-0.5">
+                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${getRoleBadge()}`}>{user.role}</span>
+                    <span className="text-[9px] text-slate-400">{user.department}</span>
+                  </div>
+                </div>
+                <div className="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center"><Icon name="user" className="w-4 h-4 text-blue-900" /></div>
+              </div>
+              <button onClick={logout} className="hidden sm:flex items-center gap-1.5 text-slate-400 hover:text-red-500 transition-all px-3 py-2 rounded-xl hover:bg-red-50" title="Logout"><Icon name="logOut" className="w-4 h-4" /></button>
+              <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden p-2 text-slate-600 hover:text-blue-900">
+                <Icon name={mobileMenuOpen ? 'x' : 'menu'} className="w-6 h-6" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {mobileMenuOpen && (
+        <div className="md:hidden fixed inset-0 z-30 bg-black/50" onClick={() => setMobileMenuOpen(false)}>
+          <div className="absolute right-0 top-16 w-64 bg-white rounded-bl-[2rem] shadow-2xl p-4" onClick={e => e.stopPropagation()}>
+            <div className="mb-4 pb-3 border-b border-slate-100">
+              <p className="font-bold text-slate-800">{user.fullName}</p>
+              <div className="flex items-center gap-1.5 mt-1"><span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${getRoleBadge()}`}>{user.role}</span><span className="text-[9px] text-slate-400">{user.department}</span></div>
+            </div>
+            <nav className="space-y-1">
+              {navItems.map((item) => (
+                <button key={item.id} onClick={() => { setActiveTab(item.id); setMobileMenuOpen(false); }} className={`w-full flex items-center gap-3 px-4 py-3 rounded-[1.5rem] text-sm font-semibold transition-all ${activeTab === item.id ? 'bg-blue-900 text-white shadow-lg shadow-blue-900/20' : 'text-slate-600 hover:bg-slate-50'}`}>
+                  <Icon name={item.icon} className="w-4 h-4" />{item.label}
+                </button>
+              ))}
+            </nav>
+            <button onClick={logout} className="w-full mt-4 flex items-center gap-3 px-4 py-3 rounded-[1.5rem] text-sm font-semibold text-red-500 hover:bg-red-50 transition-all"><Icon name="logOut" className="w-4 h-4" />Logout</button>
+          </div>
+        </div>
+      )}
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        {renderContent()}
+      </main>
+    </div>
+  );
+};
+
+// ============================================================
+// ROOT APP
+// ============================================================
+const App = () => (
+  <ToastProvider>
+    <AuthProvider>
+      <DataProvider>
+        <AppContent />
+      </DataProvider>
+    </AuthProvider>
+  </ToastProvider>
+);
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
